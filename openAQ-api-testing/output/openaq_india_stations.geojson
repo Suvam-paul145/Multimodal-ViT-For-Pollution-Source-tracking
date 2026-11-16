@@ -174,6 +174,30 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          75.9063906,
+          17.6599188
+        ]
+      },
+      "properties": {
+        "location_id": 2596,
+        "name": "Solapur, Solapur - MPCB",
+        "country": "India",
+        "provider": "CPCB",
+        "locality": "Solapur",
+        "first_year": 2016,
+        "last_year": 2026,
+        "n_years": 9,
+        "active_gt_2y": 1,
+        "has_pm25": 1,
+        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
+        "archive_prefix": "records/csv.gz/locationid=2596/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           80.8917361,
           26.83399722
         ]
@@ -239,30 +263,6 @@
         "has_pm25": 1,
         "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=407/"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          75.9063906,
-          17.6599188
-        ]
-      },
-      "properties": {
-        "location_id": 2596,
-        "name": "Solapur, Solapur - MPCB",
-        "country": "India",
-        "provider": "CPCB",
-        "locality": "Solapur",
-        "first_year": 2016,
-        "last_year": 2025,
-        "n_years": 8,
-        "active_gt_2y": 1,
-        "has_pm25": 1,
-        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
-        "archive_prefix": "records/csv.gz/locationid=2596/"
       }
     },
     {
@@ -4821,7 +4821,7 @@
         "n_years": 5,
         "active_gt_2y": 1,
         "has_pm25": 1,
-        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature",
+        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=10902/"
       }
     },
@@ -4919,6 +4919,30 @@
         "has_pm25": 1,
         "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=11579/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.221667,
+          28.588333
+        ]
+      },
+      "properties": {
+        "location_id": 11607,
+        "name": "Lodhi Road, Delhi - IITM",
+        "country": "India",
+        "provider": "CPCB",
+        "locality": "Delhi",
+        "first_year": 2020,
+        "last_year": 2026,
+        "n_years": 5,
+        "active_gt_2y": 1,
+        "has_pm25": 1,
+        "parameters": "co, no2, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
+        "archive_prefix": "records/csv.gz/locationid=11607/"
       }
     },
     {
@@ -6573,7 +6597,7 @@
         "n_years": 4,
         "active_gt_2y": 1,
         "has_pm25": 1,
-        "parameters": "co, no, no2, nox, o3, pm10, pm25, so2",
+        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=44513/"
       }
     },
@@ -6671,30 +6695,6 @@
         "has_pm25": 1,
         "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=229404/"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          77.221667,
-          28.588333
-        ]
-      },
-      "properties": {
-        "location_id": 11607,
-        "name": "Lodhi Road, Delhi - IITM",
-        "country": "India",
-        "provider": "CPCB",
-        "locality": "Delhi",
-        "first_year": 2020,
-        "last_year": 2025,
-        "n_years": 4,
-        "active_gt_2y": 1,
-        "has_pm25": 1,
-        "parameters": "co, no2, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
-        "archive_prefix": "records/csv.gz/locationid=11607/"
       }
     },
     {
@@ -8862,30 +8862,6 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          77.294904,
-          28.655935
-        ]
-      },
-      "properties": {
-        "location_id": 8092,
-        "name": "East Arjun Nagar, Delhi - CPCB",
-        "country": "India",
-        "provider": "caaqm",
-        "locality": "Delhi",
-        "first_year": 2020,
-        "last_year": 2022,
-        "n_years": 3,
-        "active_gt_2y": 1,
-        "has_pm25": 0,
-        "parameters": "no2, o3, so2",
-        "archive_prefix": "records/csv.gz/locationid=8092/"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
           77.2859318,
           28.655601699999995
         ]
@@ -8903,6 +8879,30 @@
         "has_pm25": 0,
         "parameters": "no2, o3, so2",
         "archive_prefix": "records/csv.gz/locationid=7434/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.294904,
+          28.655935
+        ]
+      },
+      "properties": {
+        "location_id": 8092,
+        "name": "East Arjun Nagar, Delhi - CPCB",
+        "country": "India",
+        "provider": "caaqm",
+        "locality": "Delhi",
+        "first_year": 2020,
+        "last_year": 2022,
+        "n_years": 3,
+        "active_gt_2y": 1,
+        "has_pm25": 0,
+        "parameters": "no2, o3, so2",
+        "archive_prefix": "records/csv.gz/locationid=8092/"
       }
     },
     {
@@ -11397,7 +11397,7 @@
         "n_years": 2,
         "active_gt_2y": 0,
         "has_pm25": 1,
-        "parameters": "co, no, no2, nox, o3, pm10, pm25",
+        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=6148686/"
       }
     },
@@ -15270,30 +15270,6 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
-          77.454474,
-          23.258543
-        ]
-      },
-      "properties": {
-        "location_id": 6250050,
-        "name": "Agya Enterprises",
-        "country": "India",
-        "provider": "AirGradient",
-        "locality": "",
-        "first_year": 2026,
-        "last_year": 2026,
-        "n_years": 1,
-        "active_gt_2y": 0,
-        "has_pm25": 1,
-        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
-        "archive_prefix": "records/csv.gz/locationid=6250050/"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
           74.6635,
           34.4494
         ]
@@ -15311,6 +15287,30 @@
         "has_pm25": 1,
         "parameters": "pm1, pm25, relativehumidity, temperature, um003",
         "archive_prefix": "records/csv.gz/locationid=6434075/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.806044,
+          34.1661
+        ]
+      },
+      "properties": {
+        "location_id": 6551572,
+        "name": "Ahmadnagar",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551572/"
       }
     },
     {
@@ -15407,6 +15407,30 @@
         "has_pm25": 1,
         "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=6276317/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.53798,
+          28.46955
+        ]
+      },
+      "properties": {
+        "location_id": 6551581,
+        "name": "Anahad Foundation",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551581/"
       }
     },
     {
@@ -15606,6 +15630,54 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          75.718,
+          32.992
+        ]
+      },
+      "properties": {
+        "location_id": 6551641,
+        "name": "Bhalra, Bhadarwah, Doda",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "Bhadarwah",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551641/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          75.6033,
+          32.6148
+        ]
+      },
+      "properties": {
+        "location_id": 6551576,
+        "name": "Billawar, Kathua ",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "Kathua",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551576/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           75.753873,
           18.988474
         ]
@@ -15654,6 +15726,30 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          74.88624,
+          34.1161
+        ]
+      },
+      "properties": {
+        "location_id": 6551475,
+        "name": "Brein Nishat, Srinagar",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "Srinagar",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551475/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           77.1251,
           28.594169
         ]
@@ -15695,6 +15791,30 @@
         "has_pm25": 1,
         "parameters": "pm1, pm25, relativehumidity, temperature, um003",
         "archive_prefix": "records/csv.gz/locationid=6401376/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          74.9386,
+          34.2458
+        ]
+      },
+      "properties": {
+        "location_id": 6551396,
+        "name": "Cherwan, Ganderbal",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "Ganderbal",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551396/"
       }
     },
     {
@@ -16271,6 +16391,30 @@
         "has_pm25": 1,
         "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=6251997/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.454474,
+          23.258543
+        ]
+      },
+      "properties": {
+        "location_id": 6250050,
+        "name": "Industrial Area, Govindpura, Bhopal",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "Govindpura",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6250050/"
       }
     },
     {
@@ -16989,7 +17133,7 @@
         "n_years": 1,
         "active_gt_2y": 0,
         "has_pm25": 1,
-        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, wind_direction, wind_speed",
+        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=6487074/"
       }
     },
@@ -17603,30 +17747,6 @@
         ]
       },
       "properties": {
-        "location_id": 358454,
-        "name": "SIPCOT Phase-1, Hosur - TNPCB",
-        "country": "India",
-        "provider": "caaqm",
-        "locality": "Hosur",
-        "first_year": 2022,
-        "last_year": 2022,
-        "n_years": 1,
-        "active_gt_2y": 0,
-        "has_pm25": 1,
-        "parameters": "co, no2, o3, pm10, pm25, so2",
-        "archive_prefix": "records/csv.gz/locationid=358454/"
-      }
-    },
-    {
-      "type": "Feature",
-      "geometry": {
-        "type": "Point",
-        "coordinates": [
-          77.813811,
-          12.746998
-        ]
-      },
-      "properties": {
         "location_id": 3409347,
         "name": "SIPCOT Phase-1, Hosur - TNPCB",
         "country": "India",
@@ -17639,6 +17759,30 @@
         "has_pm25": 1,
         "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=3409347/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.813811,
+          12.746998
+        ]
+      },
+      "properties": {
+        "location_id": 358454,
+        "name": "SIPCOT Phase-1, Hosur - TNPCB",
+        "country": "India",
+        "provider": "caaqm",
+        "locality": "Hosur",
+        "first_year": 2022,
+        "last_year": 2022,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "co, no2, o3, pm10, pm25, so2",
+        "archive_prefix": "records/csv.gz/locationid=358454/"
       }
     },
     {
@@ -17711,6 +17855,54 @@
         "has_pm25": 1,
         "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=6221395/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          86.58944,
+          25.89655
+        ]
+      },
+      "properties": {
+        "location_id": 6551706,
+        "name": "Saharsa",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551706/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          77.33481,
+          28.57957
+        ]
+      },
+      "properties": {
+        "location_id": 6551511,
+        "name": "Sector-26, Noida",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "Noida",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551511/"
       }
     },
     {
@@ -17862,6 +18054,30 @@
       "geometry": {
         "type": "Point",
         "coordinates": [
+          74.6686,
+          32.5721
+        ]
+      },
+      "properties": {
+        "location_id": 6551526,
+        "name": "Suchetgarh, RS Pura",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "RS Pura",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551526/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
           74.83177768465765,
           32.740106329099916
         ]
@@ -17903,6 +18119,30 @@
         "has_pm25": 1,
         "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=6254594/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          85.89341999999999,
+          26.15146
+        ]
+      },
+      "properties": {
+        "location_id": 6551004,
+        "name": "Town Hall - Lal Bagh, Darbhanga - BSPCB",
+        "country": "India",
+        "provider": "CPCB",
+        "locality": "Darbhanga",
+        "first_year": 2026,
+        "last_year": 2026,
+        "n_years": 1,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "co, no, no2, nox, o3, pm10, pm25, so2",
+        "archive_prefix": "records/csv.gz/locationid=6551004/"
       }
     },
     {
@@ -18261,7 +18501,7 @@
         "n_years": 1,
         "active_gt_2y": 0,
         "has_pm25": 1,
-        "parameters": "co, no, no2, nox, o3, pm10, pm25, so2",
+        "parameters": "co, no, no2, nox, o3, pm10, pm25, relativehumidity, so2, temperature, wind_direction, wind_speed",
         "archive_prefix": "records/csv.gz/locationid=6458520/"
       }
     },
@@ -18287,6 +18527,30 @@
         "has_pm25": 1,
         "parameters": "co, no2, o3, pm10, pm25, so2",
         "archive_prefix": "records/csv.gz/locationid=307463/"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          86.6082,
+          25.89724
+        ]
+      },
+      "properties": {
+        "location_id": 6551708,
+        "name": "Saharsa",
+        "country": "India",
+        "provider": "AirGradient",
+        "locality": "",
+        "first_year": null,
+        "last_year": null,
+        "n_years": 0,
+        "active_gt_2y": 0,
+        "has_pm25": 1,
+        "parameters": "pm1, pm25, relativehumidity, temperature, um003",
+        "archive_prefix": "records/csv.gz/locationid=6551708/"
       }
     },
     {
