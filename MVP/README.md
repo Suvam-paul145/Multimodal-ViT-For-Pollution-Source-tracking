@@ -59,7 +59,8 @@ http://localhost:3000
 
 ```text
 testing/
-├── .env                          # OpenAQ v3 API Key and server port configuration
+├── .env                          # Local configuration (never commit credentials)
+├── .env.example                  # Configuration template
 ├── package.json                  # Project metadata and run scripts
 ├── server.js                     # Native Node.js HTTP server & OpenAQ v3 API proxy
 ├── README.md                     # Documentation
@@ -70,6 +71,13 @@ testing/
     └── data/
         └── stations.json         # Master catalog of 766+ Indian CPCB stations
 ```
+
+### Configuration and security
+
+Copy `.env.example` to `.env` and set `OPENAQ_API_KEY` locally. Never commit the
+real key; if it is exposed, revoke it in OpenAQ and create a replacement. The
+server binds to `127.0.0.1` by default and only enables cross-origin requests
+when `CORS_ORIGIN` is explicitly configured.
 
 ---
 

@@ -12,8 +12,8 @@ const url = require('url');
 // --- Load Environment Variables from .env ---
 const ENV_PATH = path.join(__dirname, '.env');
 const env = {
-  OPENAQ_API_KEY: '59561612c5c162f6af9495a2dc33f32115176f6ae1a69ffb912f04429fbc9400',
-  PORT: 3000
+  PORT: 3000,
+  HOST: '127.0.0.1'
 };
 
 if (fs.existsSync(ENV_PATH)) {
@@ -33,6 +33,9 @@ if (fs.existsSync(ENV_PATH)) {
 
 const PORT = parseInt(process.env.PORT || env.PORT || 3000, 10);
 const OPENAQ_KEY = process.env.OPENAQ_API_KEY || env.OPENAQ_API_KEY || '';
+const HOST = process.env.HOST || env.HOST || '127.0.0.1';
+const CORS_ORIGIN = process.env.CORS_ORIGIN || env.CORS_ORIGIN || '';
+const PUBLIC_ROOT = path.resolve(path.join(__dirname, 'public'));
 
 // --- Load Stations Catalog ---
 const STATIONS_FILE = path.join(__dirname, 'public', 'data', 'stations.json');
@@ -207,12 +210,26 @@ function generateTimeSeries(stationId, basePm25 = 55) {
 // --- Request Router ---
 const server = http.createServer(async (req, res) => {
   const parsedUrl = url.parse(req.url, true);
-  const pathname = parsedUrl.pathname;
+  let pathname;
+  try {
+    pathname = decodeURIComponent(parsedUrl.pathname);
+  } catch {
+    res.writeHead(400, { 'Content-Type': 'text/plain; charset=utf-8' });
+    res.end('Bad Request');
+    return;
+  }
 
-  // Enable CORS headers
-  res.setHeader('Access-Control-Allow-Origin', '*');
+  // Allow an explicitly configured frontend origin only.
+  const requestOrigin = req.headers.origin;
+  if (CORS_ORIGIN && requestOrigin === CORS_ORIGIN) {
+    res.setHeader('Access-Control-Allow-Origin', CORS_ORIGIN);
+    res.setHeader('Vary', 'Origin');
+  }
   res.setHeader('Access-Control-Allow-Methods', 'GET, OPTIONS');
   res.setHeader('Access-Control-Allow-Headers', 'Content-Type, X-API-Key');
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('X-Frame-Options', 'DENY');
+  res.setHeader('Referrer-Policy', 'no-referrer');
 
   if (req.method === 'OPTIONS') {
     res.writeHead(204);
@@ -312,10 +329,10 @@ const server = http.createServer(async (req, res) => {
     // 3. API: Station Details & Live Telemetry (/api/station/:id)
     if (pathname.startsWith('/api/station/')) {
       const stationIdStr = pathname.replace('/api/station/', '').split('/')[0];
-      const stationId = parseInt(stationIdStr, 10);
+      const stationId = /^\d{1,10}$/.test(stationIdStr) ? Number(stationIdStr) : NaN;
       const station = stations.find(s => s.id === stationId);
 
-      if (!station && isNaN(stationId)) {
+      if (!Number.isSafeInteger(stationId) || stationId <= 0) {
         sendJson(404, { error: `Station ${stationIdStr} not found` });
         return;
       }
@@ -444,10 +461,10 @@ const server = http.createServer(async (req, res) => {
 
     // 4. API: Nearest Station by Lat/Lon (/api/nearest?lat=...&lon=...)
     if (pathname === '/api/nearest') {
-      const lat = parseFloat(parsedUrl.query.lat);
-      const lon = parseFloat(parsedUrl.query.lon);
+      const lat = Number(parsedUrl.query.lat);
+      const lon = Number(parsedUrl.query.lon);
 
-      if (isNaN(lat) || isNaN(lon)) {
+      if (!Number.isFinite(lat) || !Number.isFinite(lon) || lat < -90 || lat > 90 || lon < -180 || lon > 180) {
         sendJson(400, { error: 'Invalid lat or lon query parameters' });
         return;
       }
@@ -470,7 +487,12 @@ const server = http.createServer(async (req, res) => {
 
     // 5. API: Time-Series Trend History (/api/history/:id)
     if (pathname.startsWith('/api/history/')) {
-      const stId = parseInt(pathname.replace('/api/history/', ''), 10) || 3409321;
+      const stIdStr = pathname.replace('/api/history/', '').split('/')[0];
+      const stId = /^\d{1,10}$/.test(stIdStr) ? Number(stIdStr) : NaN;
+      if (!Number.isSafeInteger(stId) || stId <= 0) {
+        sendJson(400, { error: 'Invalid station ID' });
+        return;
+      }
       const history = generateTimeSeries(stId);
       sendJson(200, { station_id: stId, history });
       return;
@@ -484,8 +506,13 @@ const server = http.createServer(async (req, res) => {
 
     // 7. Static File Serving from ./public
     let reqPath = pathname === '/' ? '/index.html' : pathname;
-    const safePath = path.normalize(reqPath).replace(/^(\.\.[\/\\])+/, '');
-    const filePath = path.join(__dirname, 'public', safePath);
+    const filePath = path.resolve(PUBLIC_ROOT, `.${path.normalize(reqPath)}`);
+    const relativePath = path.relative(PUBLIC_ROOT, filePath);
+    if (relativePath.startsWith('..') || path.isAbsolute(relativePath)) {
+      res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end('404 Not Found');
+      return;
+    }
 
     const ext = path.extname(filePath).toLowerCase();
     const mimeTypes = {
@@ -511,11 +538,11 @@ const server = http.createServer(async (req, res) => {
     res.end(`404 Not Found: ${pathname}`);
   } catch (error) {
     console.error('[SERVER ERROR]', error);
-    sendJson(500, { error: 'Internal server error', message: error.message });
+    sendJson(500, { error: 'Internal server error' });
   }
 });
 
-server.listen(PORT, '0.0.0.0', () => {
+server.listen(PORT, HOST, () => {
   console.log(`=======================================================`);
   console.log(`  OpenAQ Air Quality & Pollution Tracking MVP`);
   console.log(`  Running at: http://localhost:${PORT}`);

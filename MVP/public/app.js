@@ -344,11 +344,11 @@ async function fetchSuggestions(query) {
             ${icon}
             <div class="overflow-hidden">
               <div class="text-xs font-semibold text-white truncate">${highlightMatch(item.name, query)}</div>
-              <div class="text-[11px] text-slate-400 truncate">${item.locality || 'India'} &bull; ${item.latitude.toFixed(3)}°, ${item.longitude.toFixed(3)}°</div>
+              <div class="text-[11px] text-slate-400 truncate">${escapeHtml(item.locality || 'India')} &bull; ${Number(item.latitude).toFixed(3)}°, ${Number(item.longitude).toFixed(3)}°</div>
             </div>
           </div>
           <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${badgeColor} shrink-0 ml-2">
-            ${item.badge}
+            ${escapeHtml(item.badge)}
           </span>
         </div>
       `;
