@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AeroTrack MVP | Spatiotemporal Air Pollution & OpenAQ v3 Monitor</title>
+  
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfeff',
+              500: '#06b6d4',
+              600: '#0891b2',
+              900: '#164e63',
+            },
+            dark: {
+              bg: '#0a0f1d',
+              card: '#111827',
+              border: '#1f293d',
+              hover: '#1e293b'
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Leaflet Map CSS & JS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+  <!-- Chart.js CDN for trends -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Google Fonts: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="bg-[#0a0f1d] text-slate-100 font-['Inter'] antialiased min-h-screen flex flex-col overflow-hidden">
+
+  <!-- Top Navigation Header -->
+  <header class="h-16 border-b border-[#1f293d] bg-[#0d1424]/90 backdrop-blur-md px-4 lg:px-6 flex items-center justify-between z-30 shrink-0">
+    <div class="flex items-center space-x-3">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-cyan-500 to-emerald-400 flex items-center justify-center shadow-lg shadow-cyan-500/20">
+        <svg class="w-5 h-5 text-gray-950 font-bold" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M3.055 11H5a2 2 0 012 2v1a2 2 0 002 2 2 2 0 012 2v2.945M8 3.935V5.5A2.5 2.5 0 0010.5 8h.5a2 2 0 012 2 2 2 0 104 0 2 2 0 012-2h1.064M15 20.488V18a2 2 0 012-2h3.064M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center space-x-2">
+          <span class="font-bold text-base tracking-tight text-white">AeroTrack</span>
+          <span class="text-[10px] font-semibold uppercase tracking-wider px-2 py-0.5 rounded-full bg-cyan-950/80 text-cyan-400 border border-cyan-800/60">OpenAQ v3 MVP</span>
+        </div>
+        <p class="text-xs text-slate-400 hidden sm:block">Spatiotemporal ViT Air Quality Telemetry &bull; India Monitoring Network</p>
+      </div>
+    </div>
+
+    <!-- Quick Presets -->
+    <div class="hidden md:flex items-center space-x-1.5 overflow-x-auto py-1 text-xs">
+      <span class="text-slate-400 mr-1 font-medium">Quick Presets:</span>
+      <button class="preset-btn px-2.5 py-1 rounded-lg bg-[#162136] hover:bg-cyan-900/50 hover:text-cyan-300 border border-[#23334f] transition" data-target="kolkata">Kolkata</button>
+      <button class="preset-btn px-2.5 py-1 rounded-lg bg-[#162136] hover:bg-cyan-900/50 hover:text-cyan-300 border border-[#23334f] transition" data-target="haldia">Haldia Port</button>
+      <button class="preset-btn px-2.5 py-1 rounded-lg bg-[#162136] hover:bg-cyan-900/50 hover:text-cyan-300 border border-[#23334f] transition" data-target="barrackpore">Barrackpore</button>
+      <button class="preset-btn px-2.5 py-1 rounded-lg bg-[#162136] hover:bg-cyan-900/50 hover:text-cyan-300 border border-[#23334f] transition" data-target="delhi">Delhi NCR</button>
+      <button class="preset-btn px-2.5 py-1 rounded-lg bg-[#162136] hover:bg-cyan-900/50 hover:text-cyan-300 border border-[#23334f] transition" data-target="mumbai">Mumbai</button>
+      <button class="preset-btn px-2.5 py-1 rounded-lg bg-[#162136] hover:bg-cyan-900/50 hover:text-cyan-300 border border-[#23334f] transition" data-target="bengaluru">Bengaluru</button>
+    </div>
+
+    <!-- System Status Badge -->
+    <div class="flex items-center space-x-3 text-xs">
+      <div class="flex items-center space-x-1.5 px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-800/50 text-emerald-300">
+        <span class="relative flex h-2 w-2">
+          <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+          <span class="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+        </span>
+        <span class="font-medium font-['JetBrains_Mono']" id="header-station-count">766 Stations</span>
+      </div>
+      <button id="toggle-sidebar-btn" class="lg:hidden p-2 rounded-lg bg-[#162136] border border-[#23334f] text-slate-300 hover:text-white" title="Toggle Telemetry Sidebar">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path>
+        </svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content Body -->
+  <div class="flex-1 flex flex-col lg:flex-row relative overflow-hidden">
+
+    <!-- MAP CONTAINER -->
+    <main class="flex-1 relative flex flex-col h-[55vh] lg:h-auto z-10">
+      
+      <!-- FLOATING SEARCH BAR WITH AUTOCOMPLETE -->
+      <div class="absolute top-4 left-4 right-4 sm:left-6 sm:w-[480px] z-[1000] pointer-events-auto">
+        <div class="relative group">
+          <div class="flex items-center bg-[#11192b]/95 backdrop-blur-xl border border-cyan-500/30 rounded-2xl shadow-2xl shadow-cyan-950/40 p-1.5 transition-all focus-within:border-cyan-400 focus-within:ring-2 focus-within:ring-cyan-500/20">
+            <!-- Search Icon -->
+            <div class="pl-3 pr-2 text-cyan-400">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+              </svg>
+            </div>
+
+            <!-- Input Box -->
+            <input 
+              id="search-input" 
+              type="text" 
+              class="w-full bg-transparent text-sm text-white placeholder-slate-400 focus:outline-none py-1.5 px-1 font-medium" 
+              placeholder="Search city, station, or landmark (e.g. Haldia, Victoria, Delhi)..." 
+              autocomplete="off" 
+              spellcheck="false"
+            />
+
+            <!-- Clear button -->
+            <button id="clear-search-btn" class="hidden p-1.5 text-slate-400 hover:text-slate-200 transition" title="Clear">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path>
+              </svg>
+            </button>
+
+            <!-- Search Action Button -->
+            <button id="search-action-btn" class="ml-1 px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 text-slate-950 font-bold text-xs flex items-center space-x-1.5 shadow-md shadow-cyan-500/20 transition active:scale-95">
+              <span>Search</span>
+            </button>
+          </div>
+
+          <!-- Dynamic Autocomplete Suggestions Dropdown -->
+          <div id="suggestions-box" class="hidden absolute left-0 right-0 top-full mt-2 bg-[#0e1628]/95 backdrop-blur-xl border border-[#23334f] rounded-2xl shadow-2xl max-h-[380px] overflow-y-auto divide-y divide-[#1e2a40] z-[1010]">
+            <!-- Injected via JavaScript -->
+          </div>
+        </div>
+
+        <!-- Quick Search Tags -->
+        <div class="flex items-center space-x-2 mt-2 px-1 text-[11px] text-slate-400">
+          <span>Try:</span>
+          <button class="quick-chip hover:text-cyan-300 underline underline-offset-2">Haldia Port</button>
+          <button class="quick-chip hover:text-cyan-300 underline underline-offset-2">Barrackpore</button>
+          <button class="quick-chip hover:text-cyan-300 underline underline-offset-2">Victoria Memorial</button>
+          <button class="quick-chip hover:text-cyan-300 underline underline-offset-2">Anand Vihar</button>
+        </div>
+      </div>
+
+      <!-- MAP CONTROLS & LEGEND OVERLAYS -->
+      <!-- Map Tile Style Switcher -->
+      <div class="absolute top-4 right-4 z-[900] bg-[#11192b]/90 backdrop-blur-md border border-[#23334f] rounded-xl p-1 flex items-center space-x-1 shadow-lg text-xs">
+        <button id="layer-dark" class="px-2.5 py-1 rounded-lg bg-cyan-950 text-cyan-300 font-medium border border-cyan-800/60 transition">Dark</button>
+        <button id="layer-street" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">Streets</button>
+        <button id="layer-satellite" class="px-2.5 py-1 rounded-lg text-slate-400 hover:text-white transition">Satellite</button>
+      </div>
+
+      <!-- Locate Me Floating Button -->
+      <button id="locate-me-btn" class="absolute bottom-6 right-4 z-[900] p-3 rounded-2xl bg-[#11192b]/90 hover:bg-cyan-950 backdrop-blur-md border border-[#23334f] hover:border-cyan-500 text-cyan-400 shadow-xl transition-all group" title="Locate my position">
+        <svg class="w-5 h-5 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          <circle cx="12" cy="12" r="3" stroke-width="2"></circle>
+        </svg>
+      </button>
+
+      <!-- AQI Map Legend -->
+      <div class="absolute bottom-6 left-4 z-[900] hidden sm:flex items-center space-x-2 bg-[#0e1628]/90 backdrop-blur-md border border-[#1f293d] rounded-xl px-3 py-2 text-[11px] shadow-xl">
+        <span class="text-slate-400 font-medium mr-1">AQI Scale:</span>
+        <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-[#22c55e]"></span><span class="text-slate-300">Good</span></span>
+        <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-[#eab308]"></span><span class="text-slate-300">Satisfactory</span></span>
+        <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-[#f97316]"></span><span class="text-slate-300">Moderate</span></span>
+        <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-[#ef4444]"></span><span class="text-slate-300">Poor</span></span>
+        <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-[#a855f7]"></span><span class="text-slate-300">Very Poor</span></span>
+        <span class="flex items-center space-x-1"><span class="w-2.5 h-2.5 rounded-full bg-[#7c2d12]"></span><span class="text-slate-300">Severe</span></span>
+      </div>
+
+      <!-- LEAFLET MAP ELEMENT -->
+      <div id="map" class="w-full h-full bg-[#080d19]"></div>
+    </main>
+
+    <!-- RIGHT TELEMETRY & POLLUTION METRICS SIDEBAR -->
+    <aside id="telemetry-sidebar" class="w-full lg:w-[460px] xl:w-[500px] bg-[#0c1322] border-t lg:border-t-0 lg:border-l border-[#1f293d] flex flex-col h-[45vh] lg:h-auto overflow-y-auto z-20 shadow-2xl">
+      
+      <!-- Station Header Card -->
+      <div class="p-5 border-b border-[#1f293d] bg-gradient-to-b from-[#111a2f] to-[#0c1322]">
+        <div class="flex items-start justify-between">
+          <div class="flex-1 pr-3">
+            <div class="flex items-center space-x-2">
+              <span id="st-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-cyan-950 text-cyan-400 border border-cyan-800">CPCB Station</span>
+              <span id="st-id" class="text-xs font-['JetBrains_Mono'] text-slate-400">ID: 3409321</span>
+            </div>
+            <h2 id="st-name" class="text-lg font-bold text-white mt-1.5 leading-snug">Haldia - WBSPCB (Indian Oil Port Area)</h2>
+            <div class="flex items-center space-x-2 text-xs text-slate-400 mt-1">
+              <svg class="w-3.5 h-3.5 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"></path>
+              </svg>
+              <span id="st-locality">Haldia, West Bengal</span>
+              <span>&bull;</span>
+              <span id="st-coords" class="font-['JetBrains_Mono']">22.0605° N, 88.1097° E</span>
+            </div>
+          </div>
+
+          <!-- Overall AQI Badge Circle -->
+          <div class="text-center shrink-0">
+            <div id="aqi-circle" class="w-16 h-16 rounded-2xl bg-amber-500/20 border-2 border-amber-500 flex flex-col items-center justify-center shadow-lg shadow-amber-500/20">
+              <span id="aqi-score" class="text-xl font-black font-['JetBrains_Mono'] text-amber-400">74</span>
+              <span class="text-[9px] uppercase font-bold text-amber-300">AQI</span>
+            </div>
+            <span id="aqi-category" class="inline-block mt-1 text-[11px] font-semibold text-amber-400">Moderate</span>
+          </div>
+        </div>
+
+        <div class="mt-3 pt-3 border-t border-[#1a253b] flex items-center justify-between text-xs text-slate-400">
+          <div class="flex items-center space-x-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span>Telemetry: <strong id="st-sync-time" class="text-slate-200">Live</strong></span>
+          </div>
+          <span id="st-provider" class="text-slate-400">Provider: CPCB / WBPCB</span>
+        </div>
+      </div>
+
+      <!-- MAIN TELEMETRY METRICS SECTION -->
+      <div class="p-5 space-y-4">
+        
+        <div class="flex items-center justify-between">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Target Criteria Pollutants</h3>
+          <span class="text-[11px] text-cyan-400 font-medium">OpenAQ v3 Verified</span>
+        </div>
+
+        <!-- 1. PARTICULATE MATTER (PM) CARD -->
+        <div class="p-4 rounded-2xl bg-[#11192b] border border-[#1f2c45] shadow-lg relative overflow-hidden group hover:border-cyan-500/50 transition">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/30 flex items-center justify-center text-cyan-400">
+                <span class="font-bold text-xs font-['JetBrains_Mono']">PM</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-white">Particulate Matter Telemetry</h4>
+                <p class="text-[11px] text-slate-400">Fine Respirable Inhalable Dust</p>
+              </div>
+            </div>
+            <span id="pm25-status-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">Moderate</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <!-- PM2.5 -->
+            <div class="p-3 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+              <div class="flex justify-between items-baseline">
+                <span class="text-xs font-semibold text-slate-300">PM2.5</span>
+                <span class="text-[10px] text-slate-400">µg/m³</span>
+              </div>
+              <div class="mt-1 flex items-baseline space-x-1.5">
+                <span id="val-pm25" class="text-2xl font-black font-['JetBrains_Mono'] text-cyan-400">60.4</span>
+              </div>
+              <!-- Progress Bar -->
+              <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div id="bar-pm25" class="bg-gradient-to-r from-emerald-500 via-amber-500 to-rose-500 h-full rounded-full" style="width: 50%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>Safe: 30</span>
+                <span>Max: 250+</span>
+              </div>
+            </div>
+
+            <!-- PM10 -->
+            <div class="p-3 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+              <div class="flex justify-between items-baseline">
+                <span class="text-xs font-semibold text-slate-300">PM10</span>
+                <span class="text-[10px] text-slate-400">µg/m³</span>
+              </div>
+              <div class="mt-1 flex items-baseline space-x-1.5">
+                <span id="val-pm10" class="text-2xl font-black font-['JetBrains_Mono'] text-slate-100">128.5</span>
+              </div>
+              <!-- Progress Bar -->
+              <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div id="bar-pm10" class="bg-gradient-to-r from-emerald-500 to-amber-500 h-full rounded-full" style="width: 52%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>Safe: 50</span>
+                <span>Max: 350+</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. CARBON TELEMETRY (CO2 & CO) CARD -->
+        <div class="p-4 rounded-2xl bg-[#11192b] border border-[#1f2c45] shadow-lg relative overflow-hidden group hover:border-amber-500/50 transition">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-8 h-8 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                <span class="font-bold text-xs font-['JetBrains_Mono']">CO</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-white">Carbon Telemetry (CO & CO₂)</h4>
+                <p class="text-[11px] text-slate-400">Combustion & Industrial Emissions</p>
+              </div>
+            </div>
+            <span id="co-status-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Normal Safe</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3 pt-1">
+            <!-- CO (Carbon Monoxide) -->
+            <div class="p-3 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+              <div class="flex justify-between items-baseline">
+                <span class="text-xs font-semibold text-slate-300">CO (Monoxide)</span>
+                <span id="unit-co" class="text-[10px] text-slate-400">mg/m³</span>
+              </div>
+              <div class="mt-1 flex items-baseline space-x-1.5">
+                <span id="val-co" class="text-2xl font-black font-['JetBrains_Mono'] text-amber-400">1.24</span>
+              </div>
+              <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div id="bar-co" class="bg-amber-400 h-full rounded-full" style="width: 35%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>Ambient CPCB</span>
+                <span id="co-health">Safe Level</span>
+              </div>
+            </div>
+
+            <!-- CO2 (Carbon Dioxide) -->
+            <div class="p-3 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+              <div class="flex justify-between items-baseline">
+                <span class="text-xs font-semibold text-slate-300">CO₂ (Dioxide)</span>
+                <span class="text-[10px] text-slate-400">ppm</span>
+              </div>
+              <div class="mt-1 flex items-baseline space-x-1.5">
+                <span id="val-co2" class="text-2xl font-black font-['JetBrains_Mono'] text-slate-100">421</span>
+              </div>
+              <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+                <div id="bar-co2" class="bg-emerald-400 h-full rounded-full" style="width: 42%;"></div>
+              </div>
+              <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                <span>Baseline: ~415</span>
+                <span>Background</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. NITROGEN DIOXIDE (NO2) CARD -->
+        <div class="p-4 rounded-2xl bg-[#11192b] border border-[#1f2c45] shadow-lg relative overflow-hidden group hover:border-blue-500/50 transition">
+          <div class="flex items-center justify-between mb-3">
+            <div class="flex items-center space-x-2.5">
+              <div class="w-8 h-8 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-400">
+                <span class="font-bold text-xs font-['JetBrains_Mono']">NO₂</span>
+              </div>
+              <div>
+                <h4 class="text-sm font-bold text-white">Nitrogen Dioxide (NO₂)</h4>
+                <p class="text-[11px] text-slate-400">Vehicular & Thermal Power Exhaust</p>
+              </div>
+            </div>
+            <span id="no2-status-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">Satisfactory</span>
+          </div>
+
+          <div class="p-3 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+            <div class="flex justify-between items-baseline">
+              <span class="text-xs font-semibold text-slate-300">NO₂ Concentration</span>
+              <span id="unit-no2" class="text-[10px] text-slate-400">ppb / µg/m³</span>
+            </div>
+            <div class="mt-1 flex items-baseline space-x-2">
+              <span id="val-no2" class="text-2xl font-black font-['JetBrains_Mono'] text-blue-400">18.4</span>
+              <span class="text-xs text-slate-400">(CPCB 24h standard: 80 µg/m³)</span>
+            </div>
+            <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+              <div id="bar-no2" class="bg-blue-400 h-full rounded-full" style="width: 25%;"></div>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-[#162136] text-[11px] text-slate-400">
+              <div>NO (Nitric Oxide): <span id="val-no" class="font-semibold text-slate-200">12.4 ppb</span></div>
+              <div>Total NOx: <span id="val-nox" class="font-semibold text-slate-200">0.016 ppm</span></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. SECONDARY METEOROLOGICAL & TRACE GASES -->
+        <div class="p-4 rounded-2xl bg-[#11192b] border border-[#1f2c45] shadow-lg">
+          <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400 mb-3">Atmospheric & Meteorological Context</h4>
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+              <span class="text-[10px] text-slate-400 block">O₃ (Ozone)</span>
+              <span id="val-o3" class="text-sm font-bold font-['JetBrains_Mono'] text-slate-200">24.1</span>
+              <span class="text-[9px] text-slate-400 block">µg/m³</span>
+            </div>
+            <div class="p-2 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+              <span class="text-[10px] text-slate-400 block">SO₂</span>
+              <span id="val-so2" class="text-sm font-bold font-['JetBrains_Mono'] text-slate-200">12.5</span>
+              <span class="text-[9px] text-slate-400 block">µg/m³</span>
+            </div>
+            <div class="p-2 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+              <span class="text-[10px] text-slate-400 block">Temp</span>
+              <span id="val-temp" class="text-sm font-bold font-['JetBrains_Mono'] text-slate-200">27°C</span>
+              <span class="text-[9px] text-slate-400 block">Ambient</span>
+            </div>
+            <div class="p-2 rounded-xl bg-[#0b1120] border border-[#1a263c]">
+              <span class="text-[10px] text-slate-400 block">Humidity</span>
+              <span id="val-humidity" class="text-sm font-bold font-['JetBrains_Mono'] text-slate-200">64%</span>
+              <span class="text-[9px] text-slate-400 block">Relative</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. 24-HOUR TELEMETRY TREND CHART -->
+        <div class="p-4 rounded-2xl bg-[#11192b] border border-[#1f2c45] shadow-lg">
+          <div class="flex items-center justify-between mb-2">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-400">Telemetry History (PM2.5 Trend)</h4>
+            <span class="text-[10px] font-['JetBrains_Mono'] text-cyan-400">Past 12 Hours</span>
+          </div>
+          <div class="h-36 w-full">
+            <canvas id="trendChart"></canvas>
+          </div>
+        </div>
+
+        <!-- External Link Button -->
+        <a id="btn-openaq-link" href="https://explore.openaq.org" target="_blank" rel="noopener noreferrer" class="w-full py-2.5 px-4 rounded-xl bg-[#162238] hover:bg-[#1c2c47] border border-[#233555] text-cyan-300 font-medium text-xs flex items-center justify-center space-x-2 transition">
+          <span>Inspect Station on OpenAQ Explorer</span>
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path>
+          </svg>
+        </a>
+
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- Main JavaScript App -->
+  <script src="app.js"></script>
+</body>
+</html>

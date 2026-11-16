@@ -1,0 +1,23 @@
+{
+  "name": "openaq-pollution-tracker-mvp",
+  "version": "1.0.0",
+  "description": "Interactive Air Quality Map MVP with Autocomplete Search, Map Navigation, and PM, CO2, NO2 Telemetry",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "keywords": [
+    "openaq",
+    "air-quality",
+    "pm25",
+    "pm10",
+    "co2",
+    "co",
+    "no2",
+    "leaflet",
+    "cpcb"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}
