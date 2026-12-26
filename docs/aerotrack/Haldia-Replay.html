@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AeroTrack • Haldia replay</title>
+<style>
+  * {
+    box-sizing: border-box
+  }
+
+  body {
+    background: #eef3f3;
+    color: #123646;
+    font: 16px/1.5 system-ui;
+    margin: 0
+  }
+
+  main {
+    max-width: 930px;
+    margin: auto;
+    padding: 4vw 20px
+  }
+
+  header,
+  .controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap
+  }
+
+  header {
+    border-bottom: 1px solid #bbced1;
+    padding-bottom: 15px
+  }
+
+  header b {
+    font-size: 23px
+  }
+
+  small,
+  footer {
+    color: #486677
+  }
+
+  .tag {
+    color: #185953;
+    background: #d2ebe3;
+    padding: 5px 13px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 600
+  }
+
+  h1 {
+    font-size: clamp(24px, 4vw, 36px);
+    letter-spacing: -1px;
+    margin-bottom: 0
+  }
+
+  p {
+    margin: 7px 0 18px
+  }
+
+  section {
+    background: white;
+    border: 1px solid #dce6e7;
+    border-radius: 18px;
+    margin: 16px 0;
+    padding: 20px
+  }
+
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px
+  }
+
+  .cards div {
+    border-left: 3px solid #067f77;
+    padding-left: 13px
+  }
+
+  .cards div:nth-child(2) {
+    border-color: #c87b28
+  }
+
+  .cards div:last-child {
+    border-color: #3158a1
+  }
+
+  strong {
+    font-size: 30px;
+    display: block;
+    font-variant-numeric: tabular-nums
+  }
+
+  button {
+    padding: 11px 17px;
+    border: 0;
+    border-radius: 9px;
+    background: #163d51;
+    color: white;
+    cursor: pointer;
+    font: inherit
+  }
+
+  button:disabled {
+    opacity: .45
+  }
+
+  input {
+    width: 100%;
+    accent-color: #087e73;
+    margin: 14px 0
+  }
+
+  svg {
+    width: 100%;
+    display: block
+  }
+
+  footer {
+    font-size: 13px;
+    overflow-wrap: anywhere
+  }
+
+  @media(max-width:580px) {
+    .cards {
+      grid-template-columns: 1fr
+    }
+
+    .cards div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap
+    }
+
+    strong {
+      font-size: 22px
+    }
+
+    .cards small {
+      width: 100%
+    }
+  }
+</style>
+<main>
+  <header><b>AeroTrack</b><span class="tag">Historical replay · Haldia, West Bengal</span></header>
+  <h1>Predict the next hour of PM2.5</h1>
+  <p>Compare two simple forecasts. Reveal the measurement to see how far each missed.</p>
+  <section>
+    <div class="controls"><b id="time"></b><small id="count"></small></div>
+    <input id="pick" type="range" min="0" value="0" aria-label="Forecast case">
+    <div class="controls"><button id="prev">← Back</button><button id="reveal">Reveal measurement</button><button
+        id="next">Next →</button></div>
+  </section>
+  <section>
+    <p id="target"></p>
+    <div class="cards" aria-live="polite">
+      <div>Latest hour<strong id="last"></strong><small id="e1"></small></div>
+      <div>Same hour yesterday<strong id="daily"></strong><small id="e2"></small></div>
+      <div>Measured<strong id="obs"></strong><small id="result"></small></div>
+    </div>
+  </section>
+  <section><b>Previous 24 hours · PM2.5 in µg/m³</b>
+    <svg viewBox="0 0 780 205" role="img" aria-label="Hourly observations before the forecast, missing hours left blank"
+      id="chart"></svg>
+    <small id="gap"></small>
+  </section>
+  <footer>OpenAQ export · Haldia WBSPCB 3409321 · IST · Four complete 15-minute readings per hour. Only cases with both
+    predictors and a measured target are selectable. Assumes immediate availability. No live feed or trained model.
+    <details>
+      <summary>Source file SHA-256</summary><span id="sha"></span>
+    </details>
+  </footer>
+</main>
+<script>
+  const d = { "t": ["26 Sep 2026 \u00b7 06:30", "26 Sep 2026 \u00b7 07:30", "26 Sep 2026 \u00b7 08:30", "26 Sep 2026 \u00b7 09:30", "26 Sep 2026 \u00b7 10:30", "26 Sep 2026 \u00b7 11:30", "26 Sep 2026 \u00b7 12:30", "26 Sep 2026 \u00b7 13:30", "26 Sep 2026 \u00b7 14:30", "26 Sep 2026 \u00b7 15:30", "26 Sep 2026 \u00b7 16:30", "26 Sep 2026 \u00b7 17:30", "26 Sep 2026 \u00b7 18:30", "26 Sep 2026 \u00b7 19:30", "26 Sep 2026 \u00b7 20:30", "26 Sep 2026 \u00b7 21:30", "26 Sep 2026 \u00b7 22:30", "26 Sep 2026 \u00b7 23:30", "27 Sep 2026 \u00b7 00:30", "27 Sep 2026 \u00b7 01:30", "27 Sep 2026 \u00b7 02:30", "27 Sep 2026 \u00b7 03:30", "27 Sep 2026 \u00b7 04:30", "27 Sep 2026 \u00b7 05:30", "27 Sep 2026 \u00b7 06:30", "27 Sep 2026 \u00b7 07:30", "27 Sep 2026 \u00b7 08:30", "27 Sep 2026 \u00b7 09:30", "27 Sep 2026 \u00b7 10:30", "27 Sep 2026 \u00b7 11:30", "27 Sep 2026 \u00b7 12:30", "27 Sep 2026 \u00b7 13:30", "27 Sep 2026 \u00b7 14:30", "27 Sep 2026 \u00b7 15:30", "27 Sep 2026 \u00b7 16:30", "27 Sep 2026 \u00b7 17:30", "27 Sep 2026 \u00b7 18:30", "27 Sep 2026 \u00b7 19:30", "27 Sep 2026 \u00b7 20:30", "27 Sep 2026 \u00b7 21:30", "27 Sep 2026 \u00b7 22:30", "27 Sep 2026 \u00b7 23:30", "28 Sep 2026 \u00b7 00:30", "28 Sep 2026 \u00b7 01:30", "28 Sep 2026 \u00b7 02:30", "28 Sep 2026 \u00b7 03:30", "28 Sep 2026 \u00b7 04:30", "28 Sep 2026 \u00b7 05:30", "28 Sep 2026 \u00b7 06:30", "28 Sep 2026 \u00b7 07:30", "28 Sep 2026 \u00b7 08:30", "28 Sep 2026 \u00b7 09:30", "28 Sep 2026 \u00b7 10:30", "28 Sep 2026 \u00b7 11:30", "28 Sep 2026 \u00b7 12:30", "28 Sep 2026 \u00b7 13:30", "28 Sep 2026 \u00b7 14:30", "28 Sep 2026 \u00b7 15:30", "28 Sep 2026 \u00b7 16:30", "28 Sep 2026 \u00b7 17:30", "28 Sep 2026 \u00b7 18:30", "28 Sep 2026 \u00b7 19:30", "28 Sep 2026 \u00b7 20:30", "28 Sep 2026 \u00b7 21:30", "28 Sep 2026 \u00b7 22:30", "28 Sep 2026 \u00b7 23:30", "29 Sep 2026 \u00b7 00:30", "29 Sep 2026 \u00b7 01:30", "29 Sep 2026 \u00b7 02:30", "29 Sep 2026 \u00b7 03:30", "29 Sep 2026 \u00b7 04:30", "29 Sep 2026 \u00b7 05:30", "29 Sep 2026 \u00b7 06:30", "29 Sep 2026 \u00b7 07:30", "29 Sep 2026 \u00b7 08:30", "29 Sep 2026 \u00b7 09:30", "29 Sep 2026 \u00b7 10:30", "29 Sep 2026 \u00b7 11:30", "29 Sep 2026 \u00b7 12:30", "29 Sep 2026 \u00b7 13:30", "29 Sep 2026 \u00b7 14:30", "29 Sep 2026 \u00b7 15:30", "29 Sep 2026 \u00b7 16:30", "29 Sep 2026 \u00b7 17:30", "29 Sep 2026 \u00b7 18:30", "29 Sep 2026 \u00b7 19:30", "29 Sep 2026 \u00b7 20:30", "29 Sep 2026 \u00b7 21:30", "29 Sep 2026 \u00b7 22:30", "29 Sep 2026 \u00b7 23:30", "30 Sep 2026 \u00b7 00:30", "30 Sep 2026 \u00b7 01:30", "30 Sep 2026 \u00b7 02:30", "30 Sep 2026 \u00b7 03:30", "30 Sep 2026 \u00b7 04:30", "30 Sep 2026 \u00b7 05:30", "30 Sep 2026 \u00b7 06:30", "30 Sep 2026 \u00b7 07:30", "30 Sep 2026 \u00b7 08:30", "30 Sep 2026 \u00b7 09:30", "30 Sep 2026 \u00b7 10:30", "30 Sep 2026 \u00b7 11:30", "30 Sep 2026 \u00b7 12:30", "30 Sep 2026 \u00b7 13:30", "30 Sep 2026 \u00b7 14:30", "30 Sep 2026 \u00b7 15:30", "30 Sep 2026 \u00b7 16:30", "30 Sep 2026 \u00b7 17:30", "30 Sep 2026 \u00b7 18:30", "30 Sep 2026 \u00b7 19:30", "30 Sep 2026 \u00b7 20:30", "30 Sep 2026 \u00b7 21:30", "30 Sep 2026 \u00b7 22:30", "30 Sep 2026 \u00b7 23:30", "01 Oct 2026 \u00b7 00:30", "01 Oct 2026 \u00b7 01:30", "01 Oct 2026 \u00b7 02:30", "01 Oct 2026 \u00b7 03:30", "01 Oct 2026 \u00b7 04:30", "01 Oct 2026 \u00b7 05:30", "01 Oct 2026 \u00b7 06:30", "01 Oct 2026 \u00b7 07:30", "01 Oct 2026 \u00b7 08:30", "01 Oct 2026 \u00b7 09:30", "01 Oct 2026 \u00b7 10:30", "01 Oct 2026 \u00b7 11:30", "01 Oct 2026 \u00b7 12:30", "01 Oct 2026 \u00b7 13:30", "01 Oct 2026 \u00b7 14:30", "01 Oct 2026 \u00b7 15:30", "01 Oct 2026 \u00b7 16:30", "01 Oct 2026 \u00b7 17:30", "01 Oct 2026 \u00b7 18:30", "01 Oct 2026 \u00b7 19:30", "01 Oct 2026 \u00b7 20:30"], "v": [11.52, 11.342500000000001, 10.9725, 10.95, 10.9975, 11.084999999999999, 11.412500000000001, 11.877500000000001, 12.747499999999999, 15.265, 14.77, 13.81, 12.8225, 11.935, 11.2575, 10.8175, 10.615, 12.8725, null, 20.8325, 17.9375, 18.9375, 21.270000000000003, 17.79, 15.3575, 13.6625, 14.205, null, null, 17.39, 27.5375, 25.8575, 24.04, 30.275, 30.229999999999997, null, null, null, null, 22.655, 32.4975, 37.1525, null, 36.145, 40.567499999999995, 39.6725, 32.527499999999996, 30.185000000000002, 24.395000000000003, 23.2025, 30.875, 32.095, 35.7475, 32.7875, 36.525000000000006, null, null, null, 60.474999999999994, 47.05, 46.8275, 51.26, 51.12, 54.9125, 50.8375, 51.11, null, 49.43, 49.5025, 43.905, 33.5575, 29.2475, 41.515, 47.807500000000005, 51.1525, 43.105000000000004, 42.7975, 41.9225, 44.015, 38.3575, 34.870000000000005, 37.4275, 34.805, 33.585, 34.6725, 36.542500000000004, null, null, null, null, null, 52.0325, 46.195, 37.33, 35.7325, 38.925, 43.44, 46.4625, 43.6275, 46.46, 50.1775, 48.087500000000006, 43.019999999999996, 40.4625, 40.635, 35.135, 39.457499999999996, 34.754999999999995, 34.0525, 37.802499999999995, 42.25, 52.8775, 54.055, 53.2125, null, 53.17, 50.845, 45.475, 39.2675, 40.4275, 40.415, 42.9525, 41.9875, 43.525, 46.4525, 41.565, 45.4475, 41.57, 38.2, 34.6025, 34.2575, 35.317499999999995, 41.215, 46.265, 44.915], "cases": [24, 25, 26, 30, 31, 32, 33, 34, 40, 41, 44, 45, 46, 47, 48, 49, 50, 53, 54, 63, 64, 65, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 82, 83, 84, 85, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134], "sha": "b6f552ffdcd97e07331e9113f8f618a3ab62894155016b5fa763cbc6b5abb274" };
+  const el = id => document.getElementById(id);
+  const pick = el('pick');
+  function show(i, visible = false) {
+    pick.value = i;
+    let t = d.cases[i], a = d.v[t - 1], b = d.v[t - 24], y = d.v[t];
+    el('time').textContent = 'Issued ' + d.t[t - 1] + ' IST';
+    el('target').textContent = 'Hour ending ' + d.t[t] + ' IST  /  µg/m³';
+    el('count').textContent = 'Case ' + (i + 1) + ' of ' + d.cases.length;
+    el('prev').disabled = i === 0;
+    el('next').disabled = i === d.cases.length - 1;
+    el('last').textContent = a.toFixed(2);
+    el('daily').textContent = b.toFixed(2);
+    el('obs').textContent = visible ? y.toFixed(2) : 'Hidden';
+    el('result').textContent = visible ? 'Observed PM2.5' : 'Select Reveal';
+    el('e1').textContent = visible ? 'Absolute error ' + Math.abs(y - a).toFixed(2) : 'Persistence';
+    el('e2').textContent = visible ? 'Absolute error ' + Math.abs(y - b).toFixed(2) : 'Daily baseline';
+    el('reveal').disabled = visible;
+    let v = d.v.slice(t - 24, t), cap = Math.max(10, Math.ceil(Math.max(...v) / 10) * 10), svg = '';
+    for (let k = 0; k < 3; k++) {
+      let py = 165 - k * 75;
+      svg += '<path d="M48 ' + py + ' H765" stroke="#dce6e7"/><text x="5" y="' + (py + 5) + '">' + cap * k / 2 + '</text>';
+    }
+    v.forEach((value, j) => {
+      let x = 48 + 30 * j;
+      if (value !== null) {
+        let h = 150 * value / cap;
+        svg += '<rect x="' + x + '" y="' + (165 - h) + '" width="22" height="' + h + '" rx="3" fill="#117d77"><title>' + d.t[t - 24 + j] + ' · ' + value.toFixed(2) + '</title></rect>';
+      }
+      if (j % 4 === 0 || j === 23) svg += '<text x="' + (x - 8) + '" y="191">' + d.t[t - 24 + j].slice(-5) + '</text>';
+    });
+    el('chart').innerHTML = svg;
+    el('gap').textContent = v.filter(x => x === null).length + ' missing hours shown as gaps. Times in IST.';
+  }
+  if (d) {
+    el('sha').textContent = d.sha;
+    pick.max = d.cases.length - 1;
+    pick.oninput = () => show(+pick.value);
+    el('next').onclick = () => show(+pick.value + 1);
+    el('prev').onclick = () => show(+pick.value - 1);
+    el('reveal').onclick = () => show(+pick.value, true);
+    show(0);
+  } else document.querySelector('main').textContent = 'Run replay.py and open Haldia-Replay.html instead.';
+</script>
+
+</html>
